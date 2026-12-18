@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Brote · {% block titulo %}Tablero de ventas y stock{% endblock %}</title>
+<link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+<header>
+  <div class="top">
+    <div class="brand">Brote<small>Tablero de ventas y stock</small></div>
+    {% if user %}
+    <div class="spacer"></div>
+    <span class="badge">{{ user.nombre }} · {{ "Dueño" if es_duenio else "Local" }}</span>
+    <form method="post" action="/logout"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Salir</button></form>
+    {% endif %}
+  </div>
+  {% if user %}
+  <nav>
+    <a href="/" class="{{ 'on' if tab == 'resumen' }}">Resumen</a>
+    <a href="/cargar" class="{{ 'on' if tab == 'cargar' }}">Cargar venta</a>
+    <a href="/stock" class="{{ 'on' if tab == 'stock' }}">Stock</a>
+    <a href="/ventas" class="{{ 'on' if tab == 'ventas' }}">Ventas</a>
+    {% if es_duenio %}<a href="/ml" class="{{ 'on' if tab == 'ml' }}">Mercado Libre</a>{% endif %}
+  </nav>
+  {% endif %}
+</header>
+<main>
+{% block contenido %}{% endblock %}
+</main>
+{% if flash %}
+<div class="toast" role="status">{% for l1, l2 in flash %}<div>{{ l1 }}</div>{% if l2 %}<div>{{ l2 }}</div>{% endif %}{% endfor %}</div>
+{% endif %}
+</body>
+</html>

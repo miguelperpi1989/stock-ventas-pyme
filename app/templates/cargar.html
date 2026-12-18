@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block titulo %}Cargar venta{% endblock %}
+{% block contenido %}
+<form class="card form" method="post" action="/cargar" id="f">
+  <h2>Cargar una venta</h2>
+  <p class="sub">Para ventas por WhatsApp o en el local. Las de Mercado Libre y la web entran solas.</p>
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+
+  {% if aviso and aviso.error %}<div class="aviso error" role="alert">{{ aviso.error }}</div>{% endif %}
+  {% if aviso and aviso.stock %}
+  <div class="aviso stock" role="alert">⚠ {{ aviso.stock }}
+    <div><button class="btn small" name="forzar" value="1">Guardar igual</button></div>
+  </div>
+  {% endif %}
+
+  <label for="fProd">Producto</label>
+  <select id="fProd" name="producto_id" required>
+    <option value="">Elegí un producto…</option>
+    {% for fam in familias %}
+    <optgroup label="{{ fam }}">
+      {% for p in prods if p.familia == fam %}
+      <option value="{{ p.id }}" data-precio="{{ p.precio_lista }}" data-stock="{{ info[p.id].stock }}" data-estado="{{ info[p.id].estado.label }}" data-clase="{{ info[p.id].estado.clase }}" {{ "selected" if v.producto_id|string == p.id|string }}>{{ p.nombre }}</option>
+      {% endfor %}
+    </optgroup>
+    {% endfor %}
+  </select>
+  <div class="hint" id="hintStock" aria-live="polite"></div>
+
+  <label for="fCant">Cantidad</label>
+  <div class="stepper">
+    <button type="button" id="menos" aria-label="Menos">−</button>
+    <input id="fCant" name="cantidad" type="number" inputmode="numeric" min="1" value="{{ v.cantidad }}">
+    <button type="button" id="mas" aria-label="Más">+</button>
+  </div>
+
+  <label>Canal</label>
+  <div class="chips">
+    {% for c in ["wa", "local"] %}
+    <label><input type="radio" name="canal" value="{{ c }}" {{ "checked" if v.canal == c }}><span>{{ CANAL_NOMBRE[c] }}</span></label>
+    {% endfor %}
+  </div>
+
+  <label for="fPrecio">Precio unitario</label>
+  <input id="fPrecio" name="precio" inputmode="numeric" value="{{ v.precio }}" placeholder="Se completa con el de lista">
+
+  <label for="fCliente">Cliente (opcional)</label>
+  <input id="fCliente" name="cliente" value="{{ v.cliente }}" placeholder="Nombre o teléfono" autocomplete="off">
+
+  <button class="btn primary big" id="fGuardar">Guardar venta<span id="totalTxt"></span></button>
+</form>
+
+<script>
+(function(){
+  const $=s=>document.querySelector(s), sel=$("#fProd"), cant=$("#fCant"), precio=$("#fPrecio");
+  const DINERO={{ "true" if es_duenio else "false" }};
+  const num=v=>parseInt(String(v).replace(/\D/g,""))||0;
+  function pintar(){
+    const o=sel.selectedOptions[0], hint=$("#hintStock"), tot=$("#totalTxt");
+    if(!o||!o.value){hint.textContent="";tot.textContent="";return}
+    hint.innerHTML="Stock actual: <b>"+o.dataset.stock+"</b> · <span class='status "+o.dataset.clase+"'><span class='dot'></span>"+o.dataset.estado+"</span>";
+    const p=num(precio.value)||num(o.dataset.precio);
+    tot.textContent=DINERO?" · $ "+(p*(num(cant.value)||1)).toLocaleString("es-AR"):"";
+  }
+  sel.addEventListener("change",()=>{const o=sel.selectedOptions[0];precio.value="";precio.placeholder=o&&o.value?"Lista: $ "+num(o.dataset.precio).toLocaleString("es-AR"):"Se completa con el de lista";pintar()});
+  $("#menos").onclick=()=>{cant.value=Math.max(1,(num(cant.value)||1)-1);pintar()};
+  $("#mas").onclick=()=>{cant.value=(num(cant.value)||0)+1;pintar()};
+  cant.addEventListener("input",pintar); precio.addEventListener("input",pintar);
+  pintar();
+})();
+</script>
+{% endblock %}

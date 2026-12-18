@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Mercado Libre{% endblock %}
+{% block contenido %}
+<div class="card">
+  <h2>Mercado Libre</h2>
+  <p class="sub">
+    {% if modo == "simulador" %}Modo <b>simulador</b>: todo corre contra un Mercado Libre falso local, no se toca la cuenta real.{% else %}Modo <b>real</b>.{% endif %}
+    Conexión: {% if conectado %}<span class="pill">conectado</span>{% else %}<span class="pill">sin conectar</span>{% endif %}
+  </p>
+  <div class="filters">
+    <form method="post" action="/ml/conectar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">{{ "Reconectar" if conectado else "Conectar" }}</button></form>
+    <form method="post" action="/ml/importar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small primary">Traer publicaciones</button></form>
+    <form method="post" action="/ml/sincronizar"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Publicar el stock ahora</button></form>
+    {% if pendientes %}
+    <form method="post" action="/ml/pendientes"><input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Reprocesar {{ pendientes }} orden(es) pendientes</button></form>
+    {% endif %}
+  </div>
+  {% if pendientes %}<p class="hint"><b>{{ pendientes }}</b> orden(es) pagadas esperan que vincules su publicación con un producto. Cuando lo hagas se convierten en ventas solas.</p>{% endif %}
+</div>
+
+<div class="card">
+  <h2>Publicaciones ↔ productos</h2>
+  <p class="sub">Un producto puede tener varias publicaciones. Las sin vincular aparecen primero. Las publicaciones <b>Full</b> o con <b>variantes</b> se detectan y se informan, pero su stock no se toca.</p>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Publicación</th><th>Aviso</th><th class="num">Publicadas</th><th>Producto del sistema</th><th>Última sincronización</th></tr></thead>
+    <tbody>
+    {% for pub in pubs %}
+    <tr>
+      <td>{{ pub.titulo }}<div class="fam">{{ pub.item_id }}{% if pub.sku %} · SKU {{ pub.sku }}{% endif %}</div></td>
+      <td>
+        {% if pub.es_full %}<span class="pill">Full</span>{% endif %}
+        {% if pub.tiene_variantes %}<span class="pill">variantes</span>{% endif %}
+        {% if pub.estado != "active" %}<span class="pill">{{ pub.estado }}</span>{% endif %}
+      </td>
+      <td class="num">{{ pub.cantidad_publicada if pub.cantidad_publicada is not none else "—" }}</td>
+      <td>
+        <form method="post" action="/ml/{{ pub.id }}/mapear" class="filters" style="margin:0">
+          <input type="hidden" name="csrf" value="{{ csrf }}">
+          <select name="producto_id" aria-label="Producto de {{ pub.item_id }}">
+            <option value="">— sin vincular —</option>
+            {% for p in productos %}<option value="{{ p.id }}" {{ "selected" if pub.producto_id == p.id }}>{{ p.nombre }}</option>{% endfor %}
+          </select>
+          <button class="btn small">Guardar</button>
+        </form>
+      </td>
+      <td>{% if pub.sync_fecha %}{{ pub.sync_fecha | fecha_corta }}<div class="fam">{{ pub.sync_resultado }}</div>{% else %}—{% endif %}</td>
+    </tr>
+    {% else %}<tr><td colspan="5">Todavía no hay publicaciones. Tocá “Traer publicaciones”.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}

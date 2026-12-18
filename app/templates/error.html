@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block contenido %}
+<div class="card form">
+  <h2>{{ "No tenés permiso" if codigo == 403 else "No encontrado" }}</h2>
+  <p class="sub">{{ mensaje }}</p>
+  <a class="btn" href="/">Volver al resumen</a>
+</div>
+{% endblock %}

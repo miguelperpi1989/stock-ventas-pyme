@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% block titulo %}Resumen{% endblock %}
+{% block contenido %}
+{% macro estado(e) %}<span class="status {{ e.clase }}"><span class="dot"></span>{{ e.label }}</span>{% endmacro %}
+<div class="grid kpis">
+  {% for titulo, d in [("Hoy", r.hoy), ("Esta semana", r.semana), ("Últimos 30 días", r.d30)] %}
+  <div class="card kpi">
+    <div class="label">{{ titulo }}</div>
+    {% if dinero %}<div class="value">{{ d.pesos | pesos_m }}</div>{% else %}<div class="value">{{ d.unidades }} u.</div>{% endif %}
+    <div class="note">
+      {% if dinero and titulo == "Últimos 30 días" %}{{ "▲" if r.delta >= 0 else "▼" }} {{ r.delta | abs }}% vs. 30 días anteriores · {% endif %}{{ d.ventas }} ventas · {{ d.unidades }} unidades
+    </div>
+  </div>
+  {% endfor %}
+  <div class="card kpi">
+    <div class="label">Productos para reponer</div>
+    <div class="value" {% if r.en_rojo %}style="color:var(--critical)"{% endif %}>{{ r.en_rojo }}</div>
+    <div class="note">con menos de {{ rojo }} días de stock · {{ r.alertas | length - r.en_rojo }} más para planificar</div>
+  </div>
+</div>
+
+<div class="grid two" style="margin-top:16px">
+  <div class="card">
+    <h2>Ventas por semana y canal</h2>
+    <p class="sub">{% if dinero %}En pesos, {% else %}En unidades, {% endif %}últimas 12 semanas. Pasá el mouse (o tocá) una barra para ver el detalle.</p>
+    <div class="legend">{% for cid, nombre in nombres %}<span><i class="sw" style="background:var(--series-{{ loop.index }})"></i>{{ nombre }}</span>{% endfor %}</div>
+    <div class="chart">{{ chart_semanas | safe }}</div>
+    <details class="tablelink"><summary>Ver como tabla</summary>
+      <div style="overflow-x:auto"><table>
+        <thead><tr><th>Semana</th>{% for cid, nombre in nombres %}<th class="num">{{ nombre }}</th>{% endfor %}</tr></thead>
+        <tbody>{% for s in semanas %}<tr><td>{{ s.etiqueta }}</td>{% for cid, nombre in nombres %}<td class="num">{{ (s.valores[cid] | pesos_m) if dinero else s.valores[cid] }}</td>{% endfor %}</tr>{% endfor %}</tbody>
+      </table></div>
+    </details>
+  </div>
+  <div class="card">
+    <h2>Qué reponer</h2>
+    <p class="sub">Días de stock al ritmo de venta de los últimos 30 días.</p>
+    <ul class="alerts">
+      {% for f in r.alertas[:8] %}
+      <li>{{ estado(f.e) }}<div class="grow"><div>{{ f.p.nombre }}</div><div class="meta">Quedan {{ f.stock }} · se venden ~{{ f.por_mes | round | int }} por mes</div></div><div class="meta">{{ f.e.dias_txt }}</div></li>
+      {% else %}<li>Todo con stock suficiente.</li>{% endfor %}
+    </ul>
+    {% if r.alertas | length > 8 %}<p class="hint">Y {{ r.alertas | length - 8 }} más en la pestaña Stock.</p>{% endif %}
+  </div>
+</div>
+
+<div class="grid two" style="margin-top:16px">
+  <div class="card">
+    <h2>Más vendidos</h2>
+    <p class="sub">Unidades, últimos 30 días.</p>
+    <div class="chart">{{ chart_top | safe }}</div>
+  </div>
+  <div class="card">
+    <h2>Por canal</h2>
+    <p class="sub">Últimos 30 días.</p>
+    <table>
+      <thead><tr><th>Canal</th><th class="num">Unidades</th>{% if dinero %}<th class="num">Pesos</th><th class="num">%</th>{% endif %}</tr></thead>
+      <tbody>
+      {% for c in r.por_canal %}
+      <tr><td><span class="status"><i class="sw" style="background:var(--series-{{ loop.index }})"></i>{{ c.nombre }}</span></td><td class="num">{{ c.unidades }}</td>
+        {% if dinero %}<td class="num">{{ c.pesos | pesos_m }}</td><td class="num">{{ ((c.pesos / r.d30.pesos * 100) | round | int) if r.d30.pesos else 0 }}%</td>{% endif %}</tr>
+      {% endfor %}
+      </tbody>
+    </table>
+    <p class="hint">Mercado Libre y la web van a entrar solos (etapas siguientes). WhatsApp y Local se cargan desde el celular.</p>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,13 @@
+fastapi
+uvicorn
+jinja2
+sqlalchemy>=2
+alembic
+python-multipart
+argon2-cffi
+itsdangerous
+cryptography
+python-dotenv
+openpyxl
+httpx
+pytest

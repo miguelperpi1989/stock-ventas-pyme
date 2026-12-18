@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block titulo %}Stock{% endblock %}
+{% block contenido %}
+<div class="card">
+  <h2>Stock de equipos</h2>
+  <p class="sub">Rojo: menos de {{ rojo }} días · Amarillo: menos de {{ amarillo }} días. Al ritmo de venta de los últimos 30 días.</p>
+  <form class="filters" method="get" action="/stock">
+    <select name="fam" onchange="this.form.submit()" aria-label="Familia">
+      <option value="">Todas las familias</option>
+      {% for f in familias %}<option {{ "selected" if fam == f }}>{{ f }}</option>{% endfor %}
+    </select>
+    <select name="est" onchange="this.form.submit()" aria-label="Estado">
+      <option value="">Todos los estados</option>
+      <option value="st-rojo" {{ "selected" if est == "st-rojo" }}>Reponer ya</option>
+      <option value="st-amarillo" {{ "selected" if est == "st-amarillo" }}>Planificar</option>
+      <option value="st-verde" {{ "selected" if est == "st-verde" }}>OK</option>
+      <option value="st-nada" {{ "selected" if est == "st-nada" }}>Sin ventas</option>
+    </select>
+    <noscript><button class="btn small">Filtrar</button></noscript>
+    <span class="spacer"></span>
+    <a class="btn small" href="/export/stock.csv">Descargar CSV</a>
+    <a class="btn small" href="/export/stock.xlsx">Descargar Excel</a>
+  </form>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>Producto</th><th class="num">Stock</th><th class="num">Vende por mes</th><th class="num">Alcanza para</th><th>Estado</th><th>Mercado Libre</th>{% if es_duenio %}<th class="num">Valor en stock</th>{% endif %}<th></th></tr></thead>
+    <tbody>
+    {% for f in filas %}
+    <tr>
+      <td>{{ f.p.nombre }}<div class="fam">{{ f.p.familia }}</div></td>
+      <td class="num"><b>{{ f.stock }}</b></td>
+      <td class="num">{{ f.por_mes | round | int }}</td>
+      <td class="num">{{ f.e.dias_txt }}</td>
+      <td><span class="status {{ f.e.clase }}"><span class="dot"></span>{{ f.e.label }}</span></td>
+      <td>{% if f.p.ml_item_id %}<span class="ml">vinculado</span>{% else %}<span class="pill">sin vincular</span>{% endif %}</td>
+      {% if es_duenio %}<td class="num">{{ f.valor | pesos_m }}</td>{% endif %}
+      <td style="white-space:nowrap">
+        <details class="inline"><summary class="btn small">+ Fabricados</summary>
+          <form method="post" action="/stock/{{ f.p.id }}/fabricados"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <input name="cantidad" type="number" inputmode="numeric" min="1" value="5" aria-label="Cantidad fabricada" required><button class="btn small primary">Sumar</button></form>
+        </details>
+        <details class="inline"><summary class="btn small">Contar</summary>
+          <form method="post" action="/stock/{{ f.p.id }}/conteo"><input type="hidden" name="csrf" value="{{ csrf }}">
+            <input name="cantidad" type="number" inputmode="numeric" min="0" value="{{ f.stock }}" aria-label="Conteo físico" required><button class="btn small primary">Guardar</button></form>
+        </details>
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="8">No hay productos con ese filtro.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+  <p class="hint">“+ Fabricados” suma lo que salió de producción. “Contar” corrige el stock después de un conteo físico y deja registrada la diferencia. “Mercado Libre” indica si el producto tiene una publicación vinculada (se administra en la pestaña Mercado Libre).</p>
+</div>
+{% endblock %}

@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block titulo %}Ingresar{% endblock %}
+{% block contenido %}
+<form class="card login" method="post" action="/login">
+  <h2>Ingresar</h2>
+  <p class="sub">Con tu email y contraseña.</p>
+  {% if error %}<div class="aviso error" role="alert">{{ error }}</div>{% endif %}
+  <input type="hidden" name="csrf" value="{{ csrf }}">
+  <label for="email">Email</label>
+  <input id="email" name="email" type="email" autocomplete="username" required autofocus>
+  <label for="password">Contraseña</label>
+  <input id="password" name="password" type="password" autocomplete="current-password" required>
+  <button class="btn primary big">Entrar</button>
+</form>
+{% endblock %}

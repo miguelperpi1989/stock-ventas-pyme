@@ -1,0 +1,35 @@
+"""Catálogo ficticio para la demo (productos y precios inventados).
+
+(sku, nombre, familia, precio_lista, peso de venta para los datos de ejemplo)
+"""
+CATALOGO = [
+    ("pro-120", "Panel LED Pro 120W", "Línea Pro", 384000, 3),
+    ("pro-240", "Panel LED Pro 240W", "Línea Pro", 589000, 6),
+    ("pro-480", "Panel LED Pro 480W", "Línea Pro", 1008000, 5),
+    ("pro-720", "Panel LED Pro 720W", "Línea Pro", 1435000, 2),
+    ("eco-120", "Panel LED Eco 120W", "Línea Eco", 285000, 5),
+    ("eco-240", "Panel LED Eco 240W", "Línea Eco", 454000, 7),
+    ("eco-480", "Panel LED Eco 480W", "Línea Eco", 750000, 6),
+    ("eco-720", "Panel LED Eco 720W", "Línea Eco", 1035000, 2),
+    ("compacto-120", "Panel LED Compacto 120W", "Línea Compacta", 238000, 4),
+    ("compacto-220", "Panel LED Compacto 220W", "Línea Compacta", 406000, 4),
+    ("compacto-220l", "Panel LED Compacto 220WL", "Línea Compacta", 393000, 2),
+    ("compacto-350", "Panel LED Compacto 350W", "Línea Compacta", 639000, 3),
+    ("vertical-240", "Barra LED Vertical 240W", "Otros LED", 454000, 2),
+    ("canopy-150", "Barra LED Under Canopy 150W", "Otros LED", 326000, 1.5),
+    ("kit-200", "Kit Inicial 200", "Kits de cultivo", 121000, 6),
+    ("kit-300", "Kit Inicial 300", "Kits de cultivo", 161000, 7),
+    ("kit-400", "Kit Inicial 400", "Kits de cultivo", 200000, 5),
+    ("kit-200-smd", "Kit Inicial 200 SMD", "Kits de cultivo", 130000, 3),
+    ("kit-300-smd", "Kit Inicial 300 SMD", "Kits de cultivo", 165000, 3),
+    ("kit-400-smd", "Kit Inicial 400 SMD", "Kits de cultivo", 209000, 2),
+    ("kit-200-plus", "Kit Inicial 200 Plus", "Kits de cultivo", 139000, 4),
+    ("kit-300-plus", "Kit Inicial 300 Plus", "Kits de cultivo", 183000, 5),
+    ("kit-400-plus", "Kit Inicial 400 Plus", "Kits de cultivo", 226000, 3),
+    ("control-wifi", "Controlador Smart Wi-Fi 1-10V", "Controlador", 378000, 1.5),
+    ("rack-1x1", "Rack 1 x 1 x 2 m", "Racks", 426000, 1),
+    ("rack-1x2", "Rack 1 x 2 x 2,10 m", "Racks", 552000, 1),
+    ("rack-1x24", "Rack 1 x 2,40 x 2,10 m", "Racks", 607000, 0.7),
+    ("rack-12x24", "Rack 1,2 x 2,40 x 2,10 m", "Racks", 682000, 0.5),
+    ("poleas", "Par de poleas 68 kg", "Accesorios", 10000, 8),
+]

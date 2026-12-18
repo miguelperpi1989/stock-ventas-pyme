@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block titulo %}Ventas{% endblock %}
+{% block contenido %}
+<div class="card">
+  <h2>Ventas</h2>
+  <p class="sub">Las últimas 100{% if total > 100 %} de {{ total }}{% endif %}. {{ total }} ventas con estos filtros.</p>
+  <form class="filters" method="get" action="/ventas">
+    <select name="canal" aria-label="Canal">
+      <option value="">Todos los canales</option>
+      {% for c in CANALES %}<option value="{{ c }}" {{ "selected" if f.canal == c }}>{{ CANAL_NOMBRE[c] }}</option>{% endfor %}
+    </select>
+    <select name="estado" aria-label="Estado">
+      <option value="">Todas</option>
+      <option value="ok" {{ "selected" if f.estado == "ok" }}>Válidas</option>
+      <option value="cancelada" {{ "selected" if f.estado == "cancelada" }}>Canceladas</option>
+    </select>
+    <select name="producto" aria-label="Producto">
+      <option value="">Todos los productos</option>
+      {% for p in productos %}<option value="{{ p.id }}" {{ "selected" if f.producto|string == p.id|string }}>{{ p.nombre }}</option>{% endfor %}
+    </select>
+    <label>Desde <input type="date" name="desde" value="{{ f.desde }}"></label>
+    <label>Hasta <input type="date" name="hasta" value="{{ f.hasta }}"></label>
+    <button class="btn small primary">Filtrar</button>
+    <a class="btn small" href="/ventas">Limpiar</a>
+    {% if es_duenio %}
+    <span class="spacer"></span>
+    <a class="btn small" href="/export/ventas.csv?{{ request.url.query }}">Descargar CSV</a>
+    <a class="btn small" href="/export/ventas.xlsx?{{ request.url.query }}">Descargar Excel</a>
+    {% endif %}
+  </form>
+  <div style="overflow-x:auto"><table>
+    <thead><tr><th>#</th><th>Fecha</th><th>Producto</th><th>Canal</th><th>Cliente</th><th>Cargó</th>{% if es_duenio %}<th class="num">Total</th>{% endif %}<th></th></tr></thead>
+    <tbody>
+    {% for v in ventas %}
+    <tr class="{{ 'cancelada' if v.estado == 'cancelada' }}">
+      <td>{{ v.id }}</td>
+      <td>{{ v.fecha | fecha_corta }}</td>
+      <td class="items">{% for it in v.items %}<div>{{ it.cantidad }} × {{ it.producto.nombre }}</div>{% endfor %}</td>
+      <td><span class="status"><i class="sw" style="background:var(--series-{{ CANALES.index(v.canal) + 1 }})"></i>{{ CANAL_NOMBRE[v.canal] }}</span></td>
+      <td>{{ v.cliente or "—" }}</td>
+      <td><span class="pill">{{ v.usuario.nombre if v.usuario else "automático" }}</span></td>
+      {% if es_duenio %}<td class="num">{{ v.total | pesos }}</td>{% endif %}
+      <td class="sin-tachar" style="white-space:nowrap">
+        {% if v.estado == "cancelada" %}<span class="pill">cancelada</span>
+        {% elif es_duenio %}
+        <form method="post" action="/ventas/{{ v.id }}/cancelar" onsubmit="return confirm('¿Cancelar la venta #{{ v.id }}? El stock se devuelve.')">
+          <input type="hidden" name="csrf" value="{{ csrf }}"><button class="btn small">Cancelar</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% else %}<tr><td colspan="8">No hay ventas con esos filtros.</td></tr>{% endfor %}
+    </tbody>
+  </table></div>
+</div>
+{% endblock %}
